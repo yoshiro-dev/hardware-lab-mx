@@ -1,0 +1,518 @@
+<!doctype html>
+<html lang="es-MX">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Hardware Lab MX — Diagnóstico de Periféricos</title>
+<link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+<a class="skip" href="#main">Saltar al contenido</a>
+
+<header class="top">
+  <div class="top-header-row">
+    <div>
+      <h1>Hardware Lab MX</h1>
+      <p class="lede">Suite local de diagnóstico visual para tu MIMIKBD IP75 G, mouse Logitech G203 Lightsync, mando, audio y pantalla.</p>
+    </div>
+    <div class="auth-box" aria-label="Estado de cuenta">
+      <div id="auth-avatar" class="auth-avatar" aria-hidden="true">IN</div>
+      <div>
+        <strong id="auth-user-label" style="display:block; font-size:0.92rem;">Invitado (Modo local)</strong>
+        <span id="auth-sub-label" style="font-size:0.78rem; color:var(--muted);">Sin sincronización en la nube</span>
+      </div>
+      <button type="button" id="auth-open-btn" class="btn">Iniciar sesión</button>
+    </div>
+  </div>
+  <div id="device-chip" class="chip" role="status" data-state="idle">
+    <p id="device-text">Buscando tu teclado...</p>
+    <button type="button" id="device-authorize" class="btn" hidden>Reconocer mi teclado</button>
+  </div>
+</header>
+
+<main id="main">
+  <nav id="device-bar" class="devbar" aria-label="Dispositivos"></nav>
+  <div id="subtabs" class="tabs" role="tablist" aria-label="Secciones del dispositivo">
+    <button type="button" role="tab" id="tab-probador" aria-selected="true" aria-controls="panel-probador">Probador</button>
+    <button type="button" role="tab" id="tab-pruebas" aria-selected="false" aria-controls="panel-pruebas" tabindex="-1">Pruebas avanzadas</button>
+    <button type="button" role="tab" id="tab-escritura" aria-selected="false" aria-controls="panel-escritura" tabindex="-1">Escritura</button>
+    <button type="button" role="tab" id="tab-editor" aria-selected="false" aria-controls="panel-editor" tabindex="-1">Editor</button>
+    <button type="button" role="tab" id="tab-usb" aria-selected="false" aria-controls="panel-usb" tabindex="-1">Dispositivos USB</button>
+    <button type="button" role="tab" id="tab-mouse" aria-selected="false" aria-controls="panel-mouse" tabindex="-1">Mouse</button>
+    <button type="button" role="tab" id="tab-mando" aria-selected="false" aria-controls="panel-mando" tabindex="-1">Mando</button>
+    <button type="button" role="tab" id="tab-audio" aria-selected="false" aria-controls="panel-audio" tabindex="-1">Audio y video</button>
+    <button type="button" role="tab" id="tab-reporte" aria-selected="false" aria-controls="panel-reporte" tabindex="-1">Reporte</button>
+    <button type="button" role="tab" id="tab-compat" aria-selected="false" aria-controls="panel-compat" tabindex="-1">Compatibilidad</button>
+    <button type="button" role="tab" id="tab-pantalla" aria-selected="false" aria-controls="panel-pantalla" tabindex="-1">Pantalla</button>
+    <button type="button" role="tab" id="tab-config" aria-selected="false" aria-controls="panel-config" tabindex="-1">Configuración</button>
+    <button type="button" role="tab" id="tab-alcance" aria-selected="false" aria-controls="panel-alcance" tabindex="-1">Alcance</button>
+    <button type="button" role="tab" id="tab-glosario" aria-selected="false" aria-controls="panel-glosario" tabindex="-1">Glosario</button>
+    <button type="button" role="tab" id="tab-atajos" aria-selected="false" aria-controls="panel-atajos" tabindex="-1">Atajos y Teclas Reales</button>
+    <button type="button" role="tab" id="tab-fotos" aria-selected="false" aria-controls="panel-fotos" tabindex="-1">Fotos Reales</button>
+    <button type="button" role="tab" id="tab-hid" aria-selected="false" aria-controls="panel-hid" tabindex="-1">Explorador HID</button>
+  </div>
+
+  <section role="tabpanel" id="panel-probador" aria-labelledby="tab-probador" tabindex="0">
+    <div class="toolbar">
+      <fieldset class="choice">
+        <legend>Distribución</legend>
+        <div id="layout-options" class="options"></div>
+      </fieldset>
+      <fieldset class="choice"><legend>Glifos</legend><div id="glyph-options" class="options"></div></fieldset>
+      <button type="button" id="testmode" class="btn primary" aria-pressed="false">Activar modo test</button>
+      <button type="button" id="reset" class="btn">Reiniciar prueba</button>
+    </div>
+
+    <div class="kb-scroll">
+      <div class="kb-frame">
+        <div id="kbd" class="kb" role="group" aria-label="Teclado dibujado. Presiona teclas para probarlas."></div>
+      </div>
+    </div>
+    <p id="capture-status" class="status">Capturando teclas en toda la página: presiona cualquiera. Tab te lleva a los controles.</p>
+
+    <p id="os-layout" role="status"></p>
+    <div class="stats">
+      <p id="progress" aria-live="polite">Teclas probadas: 0</p>
+      <p id="last" aria-live="polite">Todavía no has presionado ninguna tecla.</p>
+    </div>
+
+    <label for="typed">Texto escrito</label>
+    <textarea id="typed" readonly rows="3" class="typed"></textarea>
+    <button type="button" id="typed-clear" class="btn">Limpiar texto</button>
+
+    <details class="missing">
+      <summary id="missing-summary">Teclas que faltan</summary>
+      <ul id="missing"></ul>
+    </details>
+
+    <details class="missing" open>
+      <summary>Ficha técnica del MIMIKBD IP75 G (Chip JYK80)</summary>
+      <div class="specs-grid">
+        <div class="spec-pill"><strong>Formato y teclas</strong>75% compacto ANSI (80 teclas + perilla rotativa multifunción)</div>
+        <div class="spec-pill"><strong>Switches</strong>Mecánicos lineales naranjas (Orange Linear Switches)</div>
+        <div class="spec-pill"><strong>Zócalo y montaje</strong>Hot-swappable (intercambiables en caliente) y estructura Gasket Mount (serie 75% MIMIKBD)</div>
+        <div class="spec-pill"><strong>Keycaps</strong>PBT / ABS de doble impresión (inglés arriba, subleyendas español abajo)</div>
+        <div class="spec-pill"><strong>Anti-Ghosting</strong>Full N-Key Rollover (NKRO) en todas las teclas</div>
+        <div class="spec-pill"><strong>Controlador USB</strong>Chip JYK80 — VID <code>342D</code> / PID <code>E53C</code> (Cableado USB, firmware fijo en modo Windows)</div>
+      </div>
+    </details>
+
+    <ul class="notes">
+      <li>La tecla Fn y el giro de la perilla no llegan al navegador: el firmware los resuelve por dentro.</li>
+      <li>Ctrl+W, Ctrl+T y la tecla Windows no se pueden bloquear. Si el menú de inicio se abre, ciérralo y sigue.</li>
+      <li>El perfil JYK80 copia tu teclado: forma ANSI con keycaps de doble impresión (inglés arriba, español abajo).</li>
+    </ul>
+  </section>
+
+  <section role="tabpanel" id="panel-pruebas" aria-labelledby="tab-pruebas" tabindex="0" hidden>
+    <h2>Pruebas avanzadas del teclado</h2>
+    <p>Presiona teclas en esta pestaña. Mide dobles pulsaciones (un switch que cuenta dos veces) y cuántas teclas reconoce a la vez.</p>
+    <h3>Doble pulsación</h3>
+    <p>Se marca cuando la misma tecla vuelve a bajar por debajo del umbral configurado tras soltarla. Teclea normal: un switch sano casi nunca lo provoca.</p>
+    <div class="toolbar">
+      <label>Umbral de rebote
+        <select id="p-threshold">
+          <option value="30">30 ms (estricto)</option>
+          <option value="50" selected>50 ms (estándar)</option>
+          <option value="80">80 ms (sensible)</option>
+        </select>
+      </label>
+    </div>
+    <p id="p-chatter" role="status"></p>
+    <ul id="p-log" class="mlist"></ul>
+    <h3>Teclas a la vez</h3>
+    <p id="p-roll" role="status"></p>
+    <button type="button" id="p-reset" class="btn">Reiniciar</button>
+    <p>La frecuencia de reporte (polling) de un teclado no se puede medir desde el navegador.</p>
+  </section>
+
+  <section role="tabpanel" id="panel-escritura" aria-labelledby="tab-escritura" tabindex="0" hidden>
+    <h2>Test de escritura</h2>
+    <p>Copia el párrafo. El puntaje es palabras por minuto multiplicadas por la precisión.</p>
+    <p id="t-target" class="target"></p>
+    <label for="t-input">Escribe aquí</label>
+    <textarea id="t-input" rows="3" class="typed" autocomplete="off" spellcheck="false"></textarea>
+    <p id="t-result" role="status"></p>
+    <p id="t-best"></p>
+    <button type="button" id="t-next" class="btn primary">Otro párrafo</button>
+    <button type="button" id="t-reset" class="btn">Reiniciar</button>
+  </section>
+
+  <section role="tabpanel" id="panel-editor" aria-labelledby="tab-editor" tabindex="0" hidden>
+    <h2>Editor de distribuciones y galería</h2>
+    <p>Arrastra una tecla o enfócala con Tab y muévela con las flechas (Mayús = 1 unidad). Suprimir la elimina.</p>
+    <div class="toolbar">
+      <label>Galería / Plantilla
+        <select id="e-start">
+          <option value="">Elegir plantilla...</option>
+          <option value="blank">Lienzo en blanco</option>
+          <option value="ansi">ANSI estándar</option>
+          <option value="iso">ISO estándar</option>
+          <option value="jyk80">JYK80 (MIMIKBD IP75 G)</option>
+          <option value="gal-60">Galería: 60% Compacto</option>
+          <option value="gal-65">Galería: 65% ANSI</option>
+          <option value="gal-75-oled">Galería: 75% con Perilla y OLED</option>
+          <option value="gal-tkl">Galería: TKL 80%</option>
+        </select>
+      </label>
+      <label>Perfil guardado
+        <select id="e-profiles"><option value="">-- Perfiles --</option></select>
+      </label>
+      <button type="button" id="e-delete-profile" class="btn">Borrar perfil</button>
+      <label>Nombre <input id="e-name" type="text" value="Mi distribución" class="mini"></label>
+      <button type="button" id="e-add" class="btn">Agregar tecla</button>
+      <button type="button" id="e-delete" class="btn">Eliminar tecla</button>
+      <button type="button" id="e-undo" class="btn">Deshacer</button>
+      <button type="button" id="e-redo" class="btn">Rehacer</button>
+    </div>
+    <div class="kb-scroll"><div class="kb-frame"><div id="e-board" class="kb" role="group" aria-label="Lienzo del editor"></div></div></div>
+    <form id="e-form" class="form" hidden onsubmit="return false">
+      <label>Texto <input id="e-label" type="text" maxlength="12"></label>
+      <label>Texto inferior <input id="e-sub" type="text" maxlength="12"></label>
+      <label>Código <input id="e-code" type="text" maxlength="30"></label>
+      <button type="button" id="e-assign" class="btn">Asignar presionando la tecla</button>
+      <label>X <input id="e-x" type="number" step="0.25" min="0"></label>
+      <label>Y <input id="e-y" type="number" step="0.25" min="0"></label>
+      <label>Forma / Control
+        <select id="e-shape">
+          <option value="">Tecla normal</option>
+          <option value="iso-enter">Enter ISO (1.5 × 2)</option>
+          <option value="round">Perilla (redonda)</option>
+          <option value="oled">Pantalla OLED</option>
+        </select>
+      </label>
+      <label>Ancho <input id="e-w" type="number" step="0.25" min="0.25"></label>
+      <label>Alto <input id="e-h" type="number" step="0.25" min="0.25"></label>
+    </form>
+    <div class="toolbar">
+      <label>VID (hex) <input id="e-vid" type="text" maxlength="6" placeholder="342D" class="mini"></label>
+      <label>PID (hex) <input id="e-pid" type="text" maxlength="6" placeholder="E53C" class="mini"></label>
+    </div>
+    <div class="toolbar">
+      <button type="button" id="e-use" class="btn primary">Usar en el probador</button>
+      <button type="button" id="e-export" class="btn">Exportar JSON</button>
+      <label class="btn filebtn">Importar JSON <input id="e-import" type="file" accept="application/json,.json" class="sr-only"></label>
+    </div>
+    <p id="e-status" role="status"></p>
+  </section>
+
+  <section role="tabpanel" id="panel-usb" aria-labelledby="tab-usb" tabindex="0" hidden>
+    <h2>Dispositivos USB</h2>
+    <p>Inventario de lo que has autorizado. El navegador no deja listar todos los puertos: cada dispositivo se aprueba con su propio permiso, y algunos (teclados, almacenamiento, audio) pueden no aparecer en el selector porque el sistema los protege.</p>
+    <div class="toolbar">
+      <button type="button" id="d-hid" class="btn primary">Autorizar por WebHID</button>
+      <button type="button" id="d-usb" class="btn primary">Autorizar por WebUSB</button>
+      <button type="button" id="d-refresh" class="btn">Actualizar</button>
+    </div>
+    <p id="d-status" role="status"></p>
+    <div id="d-out" class="grid"></div>
+  </section>
+
+  <section role="tabpanel" id="panel-mouse" aria-labelledby="tab-mouse" tabindex="0" hidden>
+    <h2>Probador de mouse y detector de doble clic (Chatter)</h2>
+    <p>Selecciona tu modelo de mouse, haz clic dentro de la zona de prueba o sobre el dibujo con cada botón y gira la rueda. El detector analiza el intervalo entre clics rápidos para detectar fallos de microinterruptor (doble clic involuntario).</p>
+
+    <div class="toolbar">
+      <label>Modelo de mouse
+        <select id="m-model-select">
+          <option value="g203" selected>Logitech G203 LIGHTSYNC (6 botones)</option>
+          <option value="generic">Mouse estándar / genérico</option>
+        </select>
+      </label>
+      <label>Umbral de fallo doble clic
+        <select id="m-chatter-ms">
+          <option value="60">60 ms (estricto)</option>
+          <option value="85" selected>85 ms (estándar switches Omron)</option>
+          <option value="110">110 ms (sensible)</option>
+        </select>
+      </label>
+    </div>
+
+    <div id="m-specs-box" class="specs-grid"></div>
+
+    <div class="hw-stage">
+      <div id="m-visual" aria-label="Diagrama interactivo del mouse"></div>
+      <div id="m-area" class="marea" style="flex:1; min-width:14rem;">Zona de prueba (haz varios clics rápidos aquí para probar doble clic)</div>
+    </div>
+    <p id="m-out" role="status"></p>
+    <p id="m-double-status" class="notice" role="status">Detector de doble clic involuntario: sin fallos detectados. Haz clics normales seguidos para verificar tus switches.</p>
+    <ul id="m-double-log" class="mlist"></ul>
+    <ul id="m-list" class="mlist"></ul>
+    <button type="button" id="m-reset" class="btn">Reiniciar prueba</button>
+  </section>
+
+  <section role="tabpanel" id="panel-mando" aria-labelledby="tab-mando" tabindex="0" hidden>
+    <h2>Probador de mando</h2>
+    <p>Conecta un mando y presiona cualquier botón o mueve los sticks. El diagrama se ilumina en tiempo real y marca con ✓ lo probado.</p>
+    <div class="hw-stage">
+      <div id="g-visual" aria-label="Diagrama interactivo del mando"></div>
+    </div>
+    <p id="g-info" role="status">No hay mando.</p>
+    <ul id="g-buttons" class="mlist"></ul>
+    <div id="g-axes" class="axes"></div>
+    <button type="button" id="g-rumble" class="btn primary">Probar vibración</button>
+    <button type="button" id="g-reset" class="btn">Reiniciar</button>
+  </section>
+
+  <section role="tabpanel" id="panel-audio" aria-labelledby="tab-audio" tabindex="0" hidden>
+    <h2>Audio y video</h2>
+    <p>El navegador pedirá permiso para micrófono y cámara. Nada se graba ni se envía.</p>
+    <div class="toolbar">
+      <label>Micrófono
+        <select id="a-mic-select"><option value="">Predeterminado del sistema</option></select>
+      </label>
+      <label>Cámara
+        <select id="a-cam-select"><option value="">Predeterminada del sistema</option></select>
+      </label>
+    </div>
+    <div class="toolbar">
+      <button type="button" id="a-mic" class="btn primary">Probar micrófono</button>
+      <button type="button" id="a-cam" class="btn primary">Probar cámara</button>
+      <button type="button" id="a-left" class="btn">Tono izquierdo</button>
+      <button type="button" id="a-right" class="btn">Tono derecho</button>
+      <button type="button" id="a-list" class="btn">Actualizar dispositivos</button>
+    </div>
+    <div class="hw-stage">
+      <div id="a-visual" class="audio-visuals" aria-label="Indicadores visuales de altavoces y micrófono"></div>
+    </div>
+    <label for="a-meter">Nivel del micrófono</label>
+    <meter id="a-meter" min="0" max="1" value="0" class="meter"></meter>
+    <p id="a-out" role="status"></p>
+    <video id="a-video" class="video" autoplay muted playsinline aria-label="Vista previa de la cámara"></video>
+    <ul id="a-devices"></ul>
+  </section>
+
+  <section role="tabpanel" id="panel-reporte" aria-labelledby="tab-reporte" tabindex="0" hidden>
+    <h2>Reporte de pruebas</h2>
+    <p>Resumen de lo probado en esta sesión. Para guardarlo, imprime y elige Guardar como PDF.</p>
+    <div class="toolbar">
+      <button type="button" id="r-print" class="btn primary">Imprimir o guardar PDF</button>
+      <button type="button" id="r-save-snap" class="btn">Guardar instantánea</button>
+      <button type="button" id="r-clear-hist" class="btn">Borrar historial</button>
+    </div>
+    <div id="r-out"></div>
+    <h3>Historial de sesiones</h3>
+    <div id="r-history"></div>
+  </section>
+
+  <section role="tabpanel" id="panel-compat" aria-labelledby="tab-compat" tabindex="0" hidden>
+    <h2>Compatibilidad con español</h2>
+    <p>Tu placa tiene forma ANSI: no existe la tecla extra de ISO (junto a Z), no hay teclado numérico, Insert, ImpPant, Pausa ni Menú, y faltan Ctrl y Win derechos. Sin numérico tampoco sirven los códigos Alt. Los glifos se comparan con lo que se lee en tu foto.</p>
+    <div id="compat-out"></div>
+  </section>
+
+  <section role="tabpanel" id="panel-pantalla" aria-labelledby="tab-pantalla" tabindex="0" hidden>
+    <h2>Prueba de pantalla</h2>
+    <p>Llena la pantalla con un color sólido para buscar pixeles muertos, manchas o sangrado de luz.</p>
+    <div class="hw-stage">
+      <div id="s-visual" class="screen-visual" aria-label="Indicador visual de pantalla">LISTO</div>
+      <div>
+        <button type="button" id="s-start" class="btn primary">Iniciar prueba de colores</button>
+        <button type="button" id="s-measure" class="btn">Medir tasa de refresco</button>
+        <p id="s-hz" role="status"></p>
+      </div>
+    </div>
+  </section>
+
+  <section role="tabpanel" id="panel-config" aria-labelledby="tab-config" tabindex="0" hidden>
+    <h2>Configuración</h2>
+    <div class="toolbar">
+      <fieldset class="choice"><legend>Tema</legend>
+        <label><input type="radio" name="theme" value="light"> Claro</label>
+        <label><input type="radio" name="theme" value="dark"> Oscuro</label>
+        <label><input type="radio" name="theme" value="system"> Sistema</label>
+      </fieldset>
+      <fieldset class="choice"><legend>Idioma / Language</legend>
+        <label><input type="radio" name="lang" value="es"> Español</label>
+        <label><input type="radio" name="lang" value="en"> English</label>
+      </fieldset>
+    </div>
+    <p id="config-status" class="status" role="status"></p>
+  </section>
+
+  <section role="tabpanel" id="panel-alcance" aria-labelledby="tab-alcance" tabindex="0" hidden>
+    <h2>Alcance</h2>
+    <p class="notice">Estado actual del proyecto Hardware Lab MX v4.0: funcionalidades implementadas y límites técnicos del navegador.</p>
+    <div id="scope-grid" class="grid"></div>
+    <h3>Prueba guiada Mac / Windows</h3>
+    <p>Comprueba si el teclado está en modo Windows o modo macOS (por ejemplo, tras pulsar Fn + A o Fn + W). Evalúa qué código reporta la tecla Win y si Alt/Win se intercambian.</p>
+    <div class="toolbar">
+      <button type="button" id="mode-start" class="btn primary">Iniciar prueba Mac / Windows</button>
+      <button type="button" id="mode-reset" class="btn">Reiniciar</button>
+    </div>
+    <p id="mode-out" role="status"></p>
+  </section>
+
+  <section role="tabpanel" id="panel-glosario" aria-labelledby="tab-glosario" tabindex="0" hidden>
+    <h2>Glosario técnico</h2>
+    <p>Diccionario editable de términos sobre teclados mecánicos, switches, mouse gaming y USB/HID. Puedes editar definiciones, agregar conceptos o buscarlos en Google.</p>
+
+    <div class="toolbar">
+      <label>Filtrar glosario
+        <input id="glos-search" type="search" autocomplete="off" placeholder="Ej. gasket mount, chatter, DPI, polling rate...">
+      </label>
+      <button type="button" id="glos-google-query" class="btn">Buscar filtro en Google</button>
+    </div>
+
+    <div id="glos-list" class="grid"></div>
+    <p id="glos-empty" hidden>No hay términos que coincidan con tu búsqueda.</p>
+
+    <h3 style="margin-top: 1.5rem;">Agregar nuevo término</h3>
+    <form id="glos-form" class="form">
+      <label>Término o sigla
+        <input id="glos-term" type="text" required autocomplete="off" placeholder="Ej. Gasket Mount">
+      </label>
+      <label>Definición
+        <input id="glos-def" type="text" required autocomplete="off" placeholder="Montaje con juntas de silicona/poron que amortiguan el golpeo.">
+      </label>
+      <button type="submit" class="btn primary">Agregar al glosario</button>
+    </form>
+
+    <div class="toolbar" style="margin-top: 1rem;">
+      <button type="button" id="glos-export" class="btn">Exportar JSON</button>
+      <label class="btn filebtn">Importar JSON <input id="glos-import" type="file" accept="application/json,.json" class="sr-only"></label>
+      <button type="button" id="glos-restore" class="btn">Restaurar glosario base</button>
+    </div>
+    <p id="glos-status" class="status" role="status"></p>
+  </section>
+
+  <section role="tabpanel" id="panel-atajos" aria-labelledby="tab-atajos" tabindex="0" hidden>
+    <h2>Atajos y teclas reales del MIMIKBD IP75 G</h2>
+    <p>Inventario actualizado con las funciones comprobadas en tu MIMIKBD IP75 G y una columna dedicada para adjuntar o reemplazar fotografías reales de cada tecla o combinación.</p>
+    <p class="notes">Importante: Las letras en los atajos (como A, W o F1) indican únicamente la tecla física impresa y no requieren tener CapsLock ni Shift activados. Fn y el giro/pulsación de la perilla son gestionados por el firmware y no llegan al navegador.</p>
+
+    <table class="table" id="shortcut-table">
+      <caption class="sr-only">Atajos del teclado con imagen real</caption>
+      <thead>
+        <tr>
+          <th scope="col">Confirmado</th>
+          <th scope="col">Combinación</th>
+          <th scope="col">Imagen real de tecla</th>
+          <th scope="col">Qué hace</th>
+          <th scope="col">Acción</th>
+        </tr>
+      </thead>
+      <tbody id="shortcut-rows"></tbody>
+    </table>
+    <p id="shortcut-empty" hidden>Aún no hay atajos. Agrega el primero con el formulario.</p>
+
+    <form id="shortcut-form" class="form">
+      <label>Combinación
+        <input id="shortcut-combo" type="text" required autocomplete="off" placeholder="Fn + ←">
+      </label>
+      <label>Qué hace
+        <input id="shortcut-action" type="text" required autocomplete="off" placeholder="Baja la velocidad del efecto">
+      </label>
+      <label>Foto real de la tecla (opcional)
+        <input id="shortcut-photo" type="file" accept="image/*">
+      </label>
+      <button type="submit" class="btn primary">Agregar atajo</button>
+    </form>
+    <div class="toolbar" style="margin-top: 1rem;">
+      <button type="button" id="shortcut-export" class="btn">Exportar JSON</button>
+      <label class="btn filebtn">Importar JSON <input id="shortcut-import" type="file" accept="application/json,.json" class="sr-only"></label>
+      <button type="button" id="shortcut-restore" class="btn">Restaurar lista base</button>
+    </div>
+    <p id="shortcut-status" class="status" role="status"></p>
+  </section>
+
+  <section role="tabpanel" id="panel-fotos" aria-labelledby="tab-fotos" tabindex="0" hidden>
+    <h2>Fotos reales del teclado (MIMIKBD IP75 G)</h2>
+    <p>Galería visual para documentar el estado físico real de tu teclado: vista general, keycaps de doble impresión, switches lineales naranjas, perilla de volumen e iluminación RGB.</p>
+
+    <form id="photo-form" class="form">
+      <label>Título de la foto
+        <input id="photo-title" type="text" required autocomplete="off" placeholder="Ej. Vista general RGB / Switch naranja">
+      </label>
+      <label>Notas / detalle observado
+        <input id="photo-note" type="text" autocomplete="off" placeholder="Ej. Subleyendas en español e iluminación blanca">
+      </label>
+      <label>Seleccionar fotografía
+        <input id="photo-file" type="file" accept="image/*" required>
+      </label>
+      <button type="submit" class="btn primary">Subir foto a galería</button>
+    </form>
+    <p id="photo-status" class="status" role="status"></p>
+
+    <div id="photo-gallery" class="photo-gallery"></div>
+  </section>
+
+  <section role="tabpanel" id="panel-hid" aria-labelledby="tab-hid" tabindex="0" hidden>
+    <h2>Explorador HID</h2>
+    <p>Lista las interfaces USB que el teclado expone al navegador. Solo lee: no abre ni escribe en el dispositivo.</p>
+    <p>El navegador oculta las interfaces de teclado normales. Si el selector muestra varias entradas, elígelas todas con Ctrl para ver cada una.</p>
+
+    <div class="toolbar">
+      <label class="check"><input type="checkbox" id="hid-filter" checked> Mostrar solo el JYK80 (342D:E53C)</label>
+      <button type="button" id="hid-connect" class="btn primary">Elegir dispositivos</button>
+      <button type="button" id="hid-known" class="btn">Ver ya autorizados</button>
+    </div>
+
+    <p id="hid-status" class="status" role="status"></p>
+    <div id="hid-out"></div>
+    <h3>Monitor de reportes HID en vivo</h3>
+    <div class="toolbar">
+      <button type="button" id="hid-listen" class="btn">Escuchar reportes del dispositivo</button>
+      <button type="button" id="hid-clear-log" class="btn">Limpiar monitor</button>
+    </div>
+    <p id="hid-live-status" class="status" role="status">Monitor inactivo.</p>
+    <textarea id="hid-log" readonly rows="6" class="typed" aria-label="Registro de paquetes HID"></textarea>
+  </section>
+</main>
+
+<!-- Modal de inicio de sesión simulado (no funcional / sin servidor) -->
+<div id="auth-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="auth-modal-title" hidden>
+  <div class="modal-card">
+    <h2 id="auth-modal-title">Iniciar sesión en Hardware Lab MX</h2>
+    <p style="font-size:0.9rem; color:var(--muted);">Función no implementada en esta versión local (el inicio de sesión no inicia sesión ni guarda cuenta).</p>
+    <form id="auth-form" class="form">
+      <label>Correo electrónico o usuario
+        <input id="auth-email" type="text" required placeholder="usuario@hardwarelab.local" autocomplete="off">
+      </label>
+      <label>Contraseña
+        <input id="auth-pass" type="password" required placeholder="••••••••" autocomplete="off">
+      </label>
+      <div style="display:flex; gap:0.5rem; justify-content:flex-end; margin-top:0.5rem;">
+        <button type="button" id="auth-cancel-btn" class="btn">Cancelar</button>
+        <button type="submit" class="btn primary">Iniciar sesión</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Modal visor de imagen ampliada -->
+<div id="img-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-label="Vista previa ampliada" hidden>
+  <div class="modal-card" style="max-width:44rem; text-align:center;">
+    <img id="img-modal-pic" alt="Vista ampliada" style="max-width:100%; max-height:70vh; border-radius:8px; border:1px solid var(--line);">
+    <p id="img-modal-caption" style="margin:0.65rem auto; font-weight:600;"></p>
+    <button type="button" id="img-modal-close" class="btn primary">Cerrar</button>
+  </div>
+</div>
+
+<div id="s-overlay" class="overlay" tabindex="-1" role="dialog" aria-label="Prueba de colores de pantalla" hidden><p id="s-hint" class="hint"></p></div>
+
+<script src="js/core.js"></script>
+<script src="js/layouts.js"></script>
+<script src="js/tabs.js"></script>
+<script src="js/legends.js"></script>
+<script src="js/probador.js"></script>
+<script src="js/pruebas.js"></script>
+<script src="js/atajos.js"></script>
+<script src="js/fotos.js"></script>
+<script src="js/auth.js"></script>
+<script src="js/hid.js"></script>
+<script src="js/escritura.js"></script>
+<script src="js/editor.js"></script>
+<script src="js/dispositivos.js"></script>
+<script src="js/mouse.js"></script>
+<script src="js/gamepad.js"></script>
+<script src="js/media.js"></script>
+<script src="js/pantalla.js"></script>
+<script src="js/settings.js"></script>
+<script src="js/scope.js"></script>
+<script src="js/reporte.js"></script>
+<script src="js/glosario.js"></script>
+<script src="js/device.js"></script>
+</body>
+</html>
