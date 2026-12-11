@@ -14,7 +14,7 @@
   <div class="top-header-row">
     <div>
       <h1>Hardware Lab MX</h1>
-      <p class="lede">Suite local de diagnóstico visual para tu MIMIKBD IP75 G, mouse Logitech G203 Lightsync, mando, audio y pantalla.</p>
+      <p class="lede">Suite de diagnóstico en tiempo real, mapeo de atajos e inspección USB/WebHID para periféricos y hardware.</p>
     </div>
     <div class="auth-box" aria-label="Estado de cuenta">
       <div id="auth-avatar" class="auth-avatar" aria-hidden="true">IN</div>
@@ -51,6 +51,7 @@
     <button type="button" role="tab" id="tab-atajos" aria-selected="false" aria-controls="panel-atajos" tabindex="-1">Atajos y Teclas Reales</button>
     <button type="button" role="tab" id="tab-fotos" aria-selected="false" aria-controls="panel-fotos" tabindex="-1">Fotos Reales</button>
     <button type="button" role="tab" id="tab-hid" aria-selected="false" aria-controls="panel-hid" tabindex="-1">Explorador HID</button>
+    <button type="button" role="tab" id="tab-compras" aria-selected="false" aria-controls="panel-compras" tabindex="-1">Compras y Precios (MXN)</button>
   </div>
 
   <section role="tabpanel" id="panel-probador" aria-labelledby="tab-probador" tabindex="0">
@@ -459,6 +460,56 @@
     <p id="hid-live-status" class="status" role="status">Monitor inactivo.</p>
     <textarea id="hid-log" readonly rows="6" class="typed" aria-label="Registro de paquetes HID"></textarea>
   </section>
+
+  <section role="tabpanel" id="panel-compras" aria-labelledby="tab-compras" tabindex="0" hidden>
+    <h2>Inventario de Compras y Enlaces (MXN)</h2>
+    <p>Registro de cada producto con su fotografía real, precio al que se compró en pesos mexicanos (<strong>MXN</strong>), fecha de compra y enlaces directos a <strong>Amazon México</strong>, <strong>Mercado Libre</strong>, <strong>AliExpress</strong> y <strong>Temu</strong>.</p>
+    <p id="compras-total" class="notice" role="status"></p>
+
+    <div id="compras-list" class="purchases-grid"></div>
+
+    <h3 style="margin-top: 1.75rem;">Agregar otro producto al inventario</h3>
+    <form id="compras-form" class="form">
+      <label>Nombre del producto
+        <input id="comp-name" type="text" required autocomplete="off" placeholder="Ej. Keycaps PBT Español / Switch Tester">
+      </label>
+      <label>Categoría / Descripción corta
+        <input id="comp-cat" type="text" autocomplete="off" placeholder="Ej. Periférico USB • Teclado 75%">
+      </label>
+      <label>Tienda donde se compró
+        <input id="comp-store" type="text" autocomplete="off" placeholder="Ej. Amazon México / AliExpress / Temu">
+      </label>
+      <label>Precio al que se compró (MXN)
+        <input id="comp-price" type="number" step="0.01" min="0" placeholder="0.00">
+      </label>
+      <label>Fecha de compra
+        <input id="comp-date" type="date">
+      </label>
+      <label>Foto del producto (opcional)
+        <input id="comp-photo" type="file" accept="image/*">
+      </label>
+      <label>Enlace Amazon MX (opcional)
+        <input id="comp-amazon" type="url" placeholder="https://www.amazon.com.mx/...">
+      </label>
+      <label>Enlace Mercado Libre MX (opcional)
+        <input id="comp-ml" type="url" placeholder="https://www.mercadolibre.com.mx/...">
+      </label>
+      <label>Enlace AliExpress (opcional)
+        <input id="comp-ali" type="url" placeholder="https://es.aliexpress.com/...">
+      </label>
+      <label>Enlace Temu MX (opcional)
+        <input id="comp-temu" type="url" placeholder="https://www.temu.com/mx/...">
+      </label>
+      <button type="submit" class="btn primary">Agregar producto (MXN)</button>
+    </form>
+
+    <div class="toolbar" style="margin-top: 1rem;">
+      <button type="button" id="compras-export" class="btn">Exportar JSON (MXN)</button>
+      <label class="btn filebtn">Importar JSON <input id="compras-import" type="file" accept="application/json,.json" class="sr-only"></label>
+      <button type="button" id="compras-restore" class="btn">Restaurar catálogo base</button>
+    </div>
+    <p id="compras-status" class="status" role="status"></p>
+  </section>
 </main>
 
 <!-- Modal de inicio de sesión simulado (no funcional / sin servidor) -->
@@ -513,6 +564,8 @@
 <script src="js/scope.js"></script>
 <script src="js/reporte.js"></script>
 <script src="js/glosario.js"></script>
+<script src="js/compras.js"></script>
 <script src="js/device.js"></script>
 </body>
 </html>
+```[cite: 36, 49]
