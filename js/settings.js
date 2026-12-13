@@ -7,7 +7,7 @@
   const dict = {
     en: {
       title: 'Hardware Lab MX',
-      lede: 'Test every key on your MIMIKBD IP75 G, track your shortcuts, and inspect exposed USB interfaces.',
+      lede: 'Test every key on the MIMIKBD IP75 G, log your shortcuts, and inspect the USB interfaces it exposes.',
       nav: {
         teclado: 'Keyboard',
         mouse: 'Mouse',
@@ -31,6 +31,8 @@
         audio: 'Audio & Video',
         pantalla: 'Display',
         usb: 'USB Devices',
+        acerca: 'About & Changelog',
+        compras: 'Purchases (MXN)',
         reporte: 'Report',
         glosario: 'Glossary',
         config: 'Settings',
@@ -63,7 +65,7 @@
       if (statusEl) statusEl.textContent = 'Language saved: English (navigation and main labels updated).';
     } else {
       if (h1) h1.textContent = 'Hardware Lab MX';
-      if (lede) lede.textContent = 'Prueba cada tecla del MIMIKBD IP75 G, anota tus atajos y revisa qué interfaces USB expone.';
+      if (lede) lede.innerHTML = 'Hardware Lab MX<br>Prueba cada tecla del MIMIKBD IP75 G, anota tus atajos y revisa qué interfaces USB expone.';
       document.querySelectorAll('#device-bar button').forEach((btn) => {
         if (btn.dataset.esText) btn.textContent = btn.dataset.esText;
       });

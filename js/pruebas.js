@@ -84,7 +84,7 @@
       const semi = map.get('Semicolon');
       const back = map.get('Backquote');
       const mode = semi === 'ñ' ? (back === 'º' ? 'es' : back === '|' ? 'la' : '') : semi === ';' ? 'us' : '';
-      const names = { es: 'España', la: 'Latinoamérica', us: 'EE. UU.' };
+      const names = { es: 'Español de España', la: 'Español Latinoamérica', us: 'Inglés Estados Unidos' };
       found.textContent = mode
         ? `Distribución de Windows detectada: ${names[mode]}. Glifos ajustados.`
         : 'No pude identificar la distribución de Windows con certeza.';

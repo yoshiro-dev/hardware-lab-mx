@@ -13,8 +13,8 @@
 <header class="top">
   <div class="top-header-row">
     <div>
-      <h1>Hardware Lab MX</h1>
-      <p class="lede">Suite de diagnóstico en tiempo real, mapeo de atajos e inspección USB/WebHID para periféricos y hardware.</p>
+      <div style="display:flex; align-items:center; gap:0.65rem; flex-wrap:wrap;"><h1>Hardware Lab MX</h1><span class="badge" id="app-version-badge">v4.8</span></div>
+      <p class="lede">Hardware Lab MX<br>Prueba cada tecla del MIMIKBD IP75 G, anota tus atajos y revisa qué interfaces USB expone.</p>
     </div>
     <div class="auth-box" aria-label="Estado de cuenta">
       <div id="auth-avatar" class="auth-avatar" aria-hidden="true">IN</div>
@@ -28,6 +28,15 @@
   <div id="device-chip" class="chip" role="status" data-state="idle">
     <p id="device-text">Buscando tu teclado...</p>
     <button type="button" id="device-authorize" class="btn" hidden>Reconocer mi teclado</button>
+    <button type="button" id="device-authorize-any" class="btn" hidden>Autorizar otro teclado</button>
+    <div id="device-link" class="link-box" hidden>
+      <label>Hardware USB detectado
+        <select id="device-link-select"></select>
+      </label>
+      <button type="button" id="device-link-current" class="btn primary" hidden></button>
+      <button type="button" id="device-link-new" class="btn"></button>
+      <button type="button" id="device-link-skip" class="btn">Ahora no</button>
+    </div>
   </div>
 </header>
 
@@ -52,15 +61,91 @@
     <button type="button" role="tab" id="tab-fotos" aria-selected="false" aria-controls="panel-fotos" tabindex="-1">Fotos Reales</button>
     <button type="button" role="tab" id="tab-hid" aria-selected="false" aria-controls="panel-hid" tabindex="-1">Explorador HID</button>
     <button type="button" role="tab" id="tab-compras" aria-selected="false" aria-controls="panel-compras" tabindex="-1">Compras y Precios (MXN)</button>
+    <button type="button" role="tab" id="tab-acerca" aria-selected="false" aria-controls="panel-acerca" tabindex="-1">Acerca de y Últimos cambios</button>
   </div>
 
   <section role="tabpanel" id="panel-probador" aria-labelledby="tab-probador" tabindex="0">
     <div class="toolbar">
       <fieldset class="choice">
-        <legend>Distribución</legend>
-        <div id="layout-options" class="options"></div>
+        <legend>Origen del layout</legend>
+        <div id="mode-options" class="options"></div>
       </fieldset>
-      <fieldset class="choice"><legend>Glifos</legend><div id="glyph-options" class="options"></div></fieldset>
+    </div>
+
+    <div id="standard-panel" class="toolbar">
+      <fieldset class="choice">
+        <legend>Formato estándar (tamaño)</legend>
+        <div id="format-options" class="options"></div>
+      </fieldset>
+      <fieldset class="choice">
+        <legend>Extras de hardware (combinables)</legend>
+        <div id="extras-options" class="options"></div>
+      </fieldset>
+    </div>
+
+    <div id="model-panel" class="toolbar" hidden>
+      <fieldset class="choice">
+        <legend>Modelos custom / específicos</legend>
+        <div class="options">
+          <label>Modelo
+            <select id="model-select"></select>
+          </label>
+          <button type="button" id="model-new" class="btn">Nuevo modelo</button>
+          <button type="button" id="model-edit" class="btn">Editar</button>
+          <button type="button" id="model-delete" class="btn">Eliminar</button>
+        </div>
+      </fieldset>
+      <p id="model-summary" class="status model-summary"></p>
+    </div>
+
+    <form id="model-form" class="form model-form" aria-labelledby="model-form-title" onsubmit="return false" hidden>
+      <h3 id="model-form-title">Nuevo modelo custom</h3>
+      <label>Nombre
+        <input id="m-name" type="text" maxlength="60" autocomplete="off" required placeholder="Ej. MIMIKBD IP75 G (JYK80)">
+      </label>
+      <label>Layout base
+        <select id="m-base"></select>
+      </label>
+      <label>Distribución física
+        <select id="m-std">
+          <option value="ansi">ANSI (Enter horizontal)</option>
+          <option value="iso">ISO (Enter en L + &lt;&gt;)</option>
+          <option value="jis">JIS (japonés: ¥, Ro y teclas de conversión)</option>
+        </select>
+      </label>
+      <fieldset class="choice">
+        <legend>Extras activos</legend>
+        <div class="options">
+          <label><input id="m-knob" type="checkbox"> Perilla (Encoder)</label>
+          <label><input id="m-oled" type="checkbox"> Pantalla OLED / TFT</label>
+          <label><input id="m-macro" type="checkbox"> Columna Macro</label>
+        </div>
+      </fieldset>
+      <label>VID (hex)
+        <input id="m-vid" type="text" maxlength="6" autocomplete="off" placeholder="342D" class="mini">
+      </label>
+      <label>PID (hex)
+        <input id="m-pid" type="text" maxlength="6" autocomplete="off" placeholder="E53C" class="mini">
+      </label>
+      <label class="wide">Ficha técnica (una línea por dato, formato Etiqueta: valor)
+        <textarea id="m-specs" rows="4" class="typed" spellcheck="false" placeholder="Switches: Mecánicos lineales"></textarea>
+      </label>
+      <div class="form-actions">
+        <button type="submit" id="m-save" class="btn primary">Guardar modelo</button>
+        <button type="button" id="m-cancel" class="btn">Cancelar</button>
+      </div>
+    </form>
+    <p id="model-status" class="status" role="status"></p>
+
+    <div class="toolbar">
+      <fieldset class="choice">
+        <legend>Distribución física</legend>
+        <div id="standard-options" class="options"></div>
+      </fieldset>
+      <fieldset class="choice">
+        <legend>Idioma / Glifos</legend>
+        <div id="glyph-options" class="options"></div>
+      </fieldset>
       <button type="button" id="testmode" class="btn primary" aria-pressed="false">Activar modo test</button>
       <button type="button" id="reset" class="btn">Reiniciar prueba</button>
     </div>
@@ -87,22 +172,16 @@
       <ul id="missing"></ul>
     </details>
 
-    <details class="missing" open>
-      <summary>Ficha técnica del MIMIKBD IP75 G (Chip JYK80)</summary>
-      <div class="specs-grid">
-        <div class="spec-pill"><strong>Formato y teclas</strong>75% compacto ANSI (80 teclas + perilla rotativa multifunción)</div>
-        <div class="spec-pill"><strong>Switches</strong>Mecánicos lineales naranjas (Orange Linear Switches)</div>
-        <div class="spec-pill"><strong>Zócalo y montaje</strong>Hot-swappable (intercambiables en caliente) y estructura Gasket Mount (serie 75% MIMIKBD)</div>
-        <div class="spec-pill"><strong>Keycaps</strong>PBT / ABS de doble impresión (inglés arriba, subleyendas español abajo)</div>
-        <div class="spec-pill"><strong>Anti-Ghosting</strong>Full N-Key Rollover (NKRO) en todas las teclas</div>
-        <div class="spec-pill"><strong>Controlador USB</strong>Chip JYK80 — VID <code>342D</code> / PID <code>E53C</code> (Cableado USB, firmware fijo en modo Windows)</div>
-      </div>
+    <details id="model-specs" class="missing" open hidden>
+      <summary id="model-specs-summary">Ficha técnica</summary>
+      <div id="model-specs-grid" class="specs-grid"></div>
     </details>
 
     <ul class="notes">
       <li>La tecla Fn y el giro de la perilla no llegan al navegador: el firmware los resuelve por dentro.</li>
       <li>Ctrl+W, Ctrl+T y la tecla Windows no se pueden bloquear. Si el menú de inicio se abre, ciérralo y sigue.</li>
-      <li>El perfil JYK80 copia tu teclado: forma ANSI con keycaps de doble impresión (inglés arriba, español abajo).</li>
+      <li id="model-note" hidden></li>
+      <li>La perilla y la pantalla OLED del probador son una simulación visual: clic o rueda del mouse sobre la perilla y datos en vivo del probador en la pantalla.</li>
     </ul>
   </section>
 
@@ -154,6 +233,7 @@
           <option value="gal-60">Galería: 60% Compacto</option>
           <option value="gal-65">Galería: 65% ANSI</option>
           <option value="gal-75-oled">Galería: 75% con Perilla y OLED</option>
+          <option value="gal-96">Galería: 96% ANSI</option>
           <option value="gal-tkl">Galería: TKL 80%</option>
         </select>
       </label>
@@ -379,7 +459,7 @@
   </section>
 
   <section role="tabpanel" id="panel-atajos" aria-labelledby="tab-atajos" tabindex="0" hidden>
-    <h2>Atajos y teclas reales del MIMIKBD IP75 G</h2>
+    <h2>Atajos y teclas reales de <span id="shortcut-model-name">MIMIKBD IP75 G</span></h2>
     <p>Inventario actualizado con las funciones comprobadas en tu MIMIKBD IP75 G y una columna dedicada para adjuntar o reemplazar fotografías reales de cada tecla o combinación.</p>
     <p class="notes">Importante: Las letras en los atajos (como A, W o F1) indican únicamente la tecla física impresa y no requieren tener CapsLock ni Shift activados. Fn y el giro/pulsación de la perilla son gestionados por el firmware y no llegan al navegador.</p>
 
@@ -445,7 +525,7 @@
     <p>El navegador oculta las interfaces de teclado normales. Si el selector muestra varias entradas, elígelas todas con Ctrl para ver cada una.</p>
 
     <div class="toolbar">
-      <label class="check"><input type="checkbox" id="hid-filter" checked> Mostrar solo el JYK80 (342D:E53C)</label>
+      <label class="check"><input type="checkbox" id="hid-filter" checked> <span id="hid-filter-label">Mostrar solo el JYK80 (342D:E53C)</span></label>
       <button type="button" id="hid-connect" class="btn primary">Elegir dispositivos</button>
       <button type="button" id="hid-known" class="btn">Ver ya autorizados</button>
     </div>
@@ -460,6 +540,8 @@
     <p id="hid-live-status" class="status" role="status">Monitor inactivo.</p>
     <textarea id="hid-log" readonly rows="6" class="typed" aria-label="Registro de paquetes HID"></textarea>
   </section>
+</main>
+
 
   <section role="tabpanel" id="panel-compras" aria-labelledby="tab-compras" tabindex="0" hidden>
     <h2>Inventario de Compras y Enlaces (MXN)</h2>
@@ -510,7 +592,13 @@
     </div>
     <p id="compras-status" class="status" role="status"></p>
   </section>
-</main>
+
+
+  <section role="tabpanel" id="panel-acerca" aria-labelledby="tab-acerca" tabindex="0" hidden>
+    <h2>Acerca de y Últimos cambios</h2>
+    <p>Información de versión, autoría del proyecto e historial de cambios recientes.</p>
+    <div id="acerca-out"></div>
+  </section>
 
 <!-- Modal de inicio de sesión simulado (no funcional / sin servidor) -->
 <div id="auth-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="auth-modal-title" hidden>
@@ -547,6 +635,7 @@
 <script src="js/layouts.js"></script>
 <script src="js/tabs.js"></script>
 <script src="js/legends.js"></script>
+<script src="js/modelos.js"></script>
 <script src="js/probador.js"></script>
 <script src="js/pruebas.js"></script>
 <script src="js/atajos.js"></script>
@@ -565,7 +654,7 @@
 <script src="js/reporte.js"></script>
 <script src="js/glosario.js"></script>
 <script src="js/compras.js"></script>
+<script src="js/acerca.js"></script>
 <script src="js/device.js"></script>
 </body>
 </html>
-```[cite: 36, 49]

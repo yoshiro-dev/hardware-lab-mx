@@ -79,26 +79,53 @@
   ];
 
   const SEED_VERSION = 'v4.0';
-  let items = Lab.store.get('shortcuts', null);
-  const seededVersion = Lab.store.get('shortcuts-seed-version', null);
+  const nameEl = document.getElementById('shortcut-model-name');
+  let items = [];
+  let model = null;
 
-  if (!Array.isArray(items)) {
-    items = seed.map((entry) => Object.assign({ id: newId(), image: '' }, entry));
-    Lab.store.set('shortcuts', items);
-    Lab.store.set('shortcuts-seed-version', SEED_VERSION);
-  } else if (seededVersion !== SEED_VERSION) {
-    seed.forEach((entry) => {
-      if (!items.some((item) => item.combo === entry.combo)) {
-        items.push(Object.assign({ id: newId(), image: '' }, entry));
+  const targetModel = () =>
+    (Lab.activeModel && Lab.activeModel()) ||
+    Lab.models.get(Lab.store.get('lastModelId', 'jyk80')) ||
+    Lab.models.get('jyk80');
+
+  function loadItems() {
+    model = targetModel();
+    const key = model.shortcutsKey;
+    let list = Lab.store.get(key, null);
+    if (key !== 'shortcuts') {
+      items = Array.isArray(list) ? list : [];
+    } else {
+      const seededVersion = Lab.store.get('shortcuts-seed-version', null);
+      if (!Array.isArray(list)) {
+        list = seed.map((entry) => Object.assign({ id: newId(), image: '' }, entry));
+        Lab.store.set(key, list);
+        Lab.store.set('shortcuts-seed-version', SEED_VERSION);
+      } else if (seededVersion !== SEED_VERSION) {
+        seed.forEach((entry) => {
+          if (!list.some((item) => item.combo === entry.combo)) {
+            list.push(Object.assign({ id: newId(), image: '' }, entry));
+          }
+        });
+        Lab.store.set(key, list);
+        Lab.store.set('shortcuts-seed-version', SEED_VERSION);
       }
-    });
-    Lab.store.set('shortcuts', items);
-    Lab.store.set('shortcuts-seed-version', SEED_VERSION);
+      items = list;
+    }
+    if (nameEl) nameEl.textContent = model.name;
   }
 
   function save() {
-    Lab.store.set('shortcuts', items);
+    Lab.store.set(model.shortcutsKey, items);
   }
+
+  function reload() {
+    loadItems();
+    render();
+  }
+
+  document.addEventListener('lab:model', reload);
+  document.addEventListener('lab:models', reload);
+  loadItems();
 
   function render() {
     body.textContent = '';
@@ -226,13 +253,13 @@
   });
 
   document.getElementById('shortcut-export').addEventListener('click', () => {
-    const data = JSON.stringify({ device: 'MIMIKBD IP75 G', shortcuts: items }, null, 2);
+    const data = JSON.stringify({ device: model.name, shortcuts: items }, null, 2);
     const link = Lab.h('a', {
       href: URL.createObjectURL(new Blob([data], { type: 'application/json' })),
-      download: 'atajos-ip75g.json'
+      download: model.builtin ? 'atajos-ip75g.json' : `atajos-${model.id}.json`
     });
     link.click();
-    say('Archivo atajos-ip75g.json descargado.');
+    say(`Archivo ${model.builtin ? 'atajos-ip75g' : 'atajos-' + model.id}.json descargado.`);
   });
 
   document.getElementById('shortcut-import').addEventListener('change', async (e) => {
@@ -264,6 +291,13 @@
   });
 
   document.getElementById('shortcut-restore').addEventListener('click', () => {
+    if (model.shortcutsKey !== 'shortcuts') {
+      items = [];
+      save();
+      render();
+      say(`Lista de "${model.name}" vaciada.`);
+      return;
+    }
     items = seed.map((entry) => Object.assign({ id: newId(), image: '' }, entry));
     save();
     Lab.store.set('shortcuts-seed-version', SEED_VERSION);

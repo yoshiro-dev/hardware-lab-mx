@@ -7,7 +7,7 @@
     { id: 'audio', name: 'Audio y video', tabs: ['audio'] },
     { id: 'pantalla', name: 'Pantalla', tabs: ['pantalla'] },
     { id: 'usb', name: 'USB', tabs: ['usb'] },
-    { id: 'general', name: 'General', tabs: ['reporte', 'glosario', 'config', 'alcance'] }
+    { id: 'general', name: 'General', tabs: ['acerca', 'compras', 'reporte', 'glosario', 'config', 'alcance'] }
   ];
   const bar = document.getElementById('device-bar');
   const sub = document.getElementById('subtabs');
