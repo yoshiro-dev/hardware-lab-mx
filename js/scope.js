@@ -16,6 +16,7 @@
 
   const cards = [
     ['Editor avanzado y galería', 'Perillas redondas, pantallas OLED, Enter ISO, múltiples perfiles guardados y galería de plantillas.'],
+    ['Extras modulares y modelos custom', 'Perilla, OLED y columna macro combinables sobre cualquier formato, modelos con VID:PID en la DB local y autodetección por WebHID.'],
     ['Detector Mac / Windows', 'Prueba interactiva para detectar si Win/Alt están intercambiadas (modo Mac) o en mapeo estándar de Windows.'],
     ['Glosario técnico editable', 'Diccionario personalizable con búsqueda instantánea en Google y respaldo JSON.'],
     ['Idioma y tema', 'Soporte para tema claro/oscuro/sistema e intercambio entre Español e Inglés.']

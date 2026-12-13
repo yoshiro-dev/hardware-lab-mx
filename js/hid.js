@@ -1,7 +1,18 @@
 (function () {
   const Lab = window.Lab;
-  const VENDOR_ID = 0x342d;
-  const PRODUCT_ID = 0xe53c;
+  const fallbackIds = { vendorId: 0x342d, productId: 0xe53c, name: 'JYK80' };
+  const currentIds = () => {
+    const model = Lab.activeModel ? Lab.activeModel() : null;
+    return model && model.vendorId && model.productId ? model : fallbackIds;
+  };
+  const filterLabel = document.getElementById('hid-filter-label');
+  function syncFilterLabel() {
+    const ids = currentIds();
+    if (filterLabel) filterLabel.textContent = `Mostrar solo ${ids.name} (${Lab.models.hex(ids.vendorId)}:${Lab.models.hex(ids.productId)})`;
+  }
+  document.addEventListener('lab:model', syncFilterLabel);
+  document.addEventListener('lab:models', syncFilterLabel);
+  syncFilterLabel();
 
   const connectButton = document.getElementById('hid-connect');
   const knownButton = document.getElementById('hid-known');
@@ -99,10 +110,11 @@
       return;
     }
     try {
-      const filters = filterBox && filterBox.checked ? [{ vendorId: VENDOR_ID, productId: PRODUCT_ID }] : [];
+      const ids = currentIds();
+      const filters = filterBox && filterBox.checked ? [{ vendorId: ids.vendorId, productId: ids.productId }] : [];
       const known = await navigator.hid.getDevices();
       const candidate = known.find((d) =>
-        !filterBox || !filterBox.checked || (d.vendorId === VENDOR_ID && d.productId === PRODUCT_ID)
+        !filterBox || !filterBox.checked || (d.vendorId === ids.vendorId && d.productId === ids.productId)
       );
       const target = candidate || (await navigator.hid.requestDevice({ filters }))[0];
       if (!target) {
@@ -143,7 +155,8 @@
   }
 
   connectButton.addEventListener('click', async () => {
-    const filters = filterBox.checked ? [{ vendorId: VENDOR_ID, productId: PRODUCT_ID }] : [];
+    const ids = currentIds();
+    const filters = filterBox.checked ? [{ vendorId: ids.vendorId, productId: ids.productId }] : [];
     try {
       show(await navigator.hid.requestDevice({ filters }));
       if (Lab.scanDevices) Lab.scanDevices();

@@ -310,6 +310,17 @@
     document.dispatchEvent(new CustomEvent('lab:layouts', { detail: { id: profilesList.length ? 'custom-' + (profilesList.length - 1) : 'jyk80', silent: true } }));
   }
 
+  Lab.linkEditorProfile = function (layoutId, vendorId, productId) {
+    const idx = Number(String(layoutId).replace('custom-', ''));
+    const target = profilesList[idx];
+    if (!target) return false;
+    target.vendorId = vendorId;
+    target.productId = productId;
+    saveProfilesList();
+    registerAllProfiles();
+    return true;
+  };
+
   if (profileSel) {
     profileSel.addEventListener('change', () => {
       const idx = Number(profileSel.value);
@@ -357,8 +368,10 @@
     else profilesList.push(data);
     Lab.store.set('custom', data);
     saveProfilesList();
-    register(data, false);
+    register(data, true);
     registerAllProfiles();
+    const savedIdx = profilesList.findIndex((p) => p.name.toLowerCase() === data.name.toLowerCase());
+    document.dispatchEvent(new CustomEvent('lab:layouts', { detail: { id: 'custom-' + savedIdx, silent: false } }));
     say(`Perfil "${data.name}" guardado y disponible en Probador.`);
   });
 

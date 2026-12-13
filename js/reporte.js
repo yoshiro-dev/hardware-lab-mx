@@ -2,7 +2,7 @@
   const Lab = window.Lab;
   const box = document.getElementById('r-out');
   const histBox = document.getElementById('r-history');
-  const names = { es: 'España', la: 'Latinoamérica', us: 'EE. UU.' };
+  const names = { es: 'Español de España', la: 'Español Latinoamérica', us: 'Inglés Estados Unidos' };
   let history = Lab.store.get('report-history', []);
   if (!Array.isArray(history)) history = [];
 
