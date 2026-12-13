@@ -770,3 +770,6 @@ select { font: inherit; min-height: 2.5rem; padding: .3rem .5rem; color: var(--t
   .oled-bar i { background: #000; }
   .key.knob .cap::before { background: linear-gradient(#000, #000) 50% 7% / 3px 24% no-repeat; }
 }
+
+.hw-label.small { font-size: 9px; }
+#m-visual { flex: 0 0 auto; width: min(100%, 21rem); }

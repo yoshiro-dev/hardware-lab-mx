@@ -85,23 +85,25 @@
 
   if (visual) {
     visual.innerHTML = `
-      <svg class="hw-svg" viewBox="0 0 220 270" role="img" aria-label="Logitech G203 interactivo">
-        <rect x="48" y="20" width="124" height="230" rx="58" class="hw-part" data-part="Doble clic"></rect>
-        <text x="110" y="205" class="hw-label" data-lbl="Doble clic">2x CLIC</text>
-        <path d="M 52 78 C 52 38, 78 24, 108 24 L 108 112 L 52 112 Z" class="hw-part" data-part="Izquierdo"></path>
-        <text x="80" y="72" class="hw-label" data-lbl="Izquierdo">IZQ</text>
-        <path d="M 112 24 C 142 24, 168 38, 168 78 L 168 112 L 112 112 Z" class="hw-part" data-part="Derecho"></path>
-        <text x="140" y="72" class="hw-label" data-lbl="Derecho">DER</text>
-        <rect x="99" y="34" width="22" height="20" rx="6" class="hw-part" data-part="Rueda arriba"></rect>
-        <text x="110" y="44" class="hw-label" data-lbl="Rueda arriba">▲</text>
-        <rect x="99" y="57" width="22" height="26" rx="6" class="hw-part" data-part="Central"></rect>
-        <text x="110" y="70" class="hw-label" data-lbl="Central">DPI/MID</text>
-        <rect x="99" y="86" width="22" height="20" rx="6" class="hw-part" data-part="Rueda abajo"></rect>
-        <text x="110" y="96" class="hw-label" data-lbl="Rueda abajo">▼</text>
-        <rect x="30" y="116" width="16" height="36" rx="6" class="hw-part" data-part="Adelante"></rect>
-        <text x="18" y="134" class="hw-label" data-lbl="Adelante">G5</text>
-        <rect x="30" y="158" width="16" height="36" rx="6" class="hw-part" data-part="Atrás"></rect>
-        <text x="18" y="176" class="hw-label" data-lbl="Atrás">G4</text>
+      <svg class="hw-svg" viewBox="0 0 240 306" role="img" aria-label="Logitech G203 interactivo">
+        <rect x="64" y="16" width="140" height="274" rx="66" class="hw-part" data-part="Doble clic"></rect>
+        <text x="134" y="232" class="hw-label" data-lbl="Doble clic">2x CLIC</text>
+        <text x="134" y="250" class="hw-label small" data-lbl="Doble clic">(doble clic)</text>
+        <path d="M 68 82 A 62 62 0 0 1 130 20 L 131 20 L 131 136 L 68 136 Z" class="hw-part" data-part="Izquierdo"></path>
+        <text x="93" y="78" class="hw-label" data-lbl="Izquierdo">IZQ</text>
+        <path d="M 137 20 L 138 20 A 62 62 0 0 1 200 82 L 200 136 L 137 136 Z" class="hw-part" data-part="Derecho"></path>
+        <text x="175" y="78" class="hw-label" data-lbl="Derecho">DER</text>
+        <rect x="118" y="34" width="32" height="22" rx="7" class="hw-part" data-part="Rueda arriba"></rect>
+        <text x="134" y="45" class="hw-label" data-lbl="Rueda arriba">▲</text>
+        <rect x="118" y="60" width="32" height="36" rx="7" class="hw-part" data-part="Central"></rect>
+        <text x="134" y="72" class="hw-label small" data-lbl="Central">MID</text>
+        <text x="134" y="85" class="hw-label small" data-lbl="Central">DPI</text>
+        <rect x="118" y="100" width="32" height="22" rx="7" class="hw-part" data-part="Rueda abajo"></rect>
+        <text x="134" y="111" class="hw-label" data-lbl="Rueda abajo">▼</text>
+        <rect x="44" y="146" width="18" height="40" rx="6" class="hw-part" data-part="Adelante"></rect>
+        <text x="24" y="166" class="hw-label" data-lbl="Adelante">G5</text>
+        <rect x="44" y="192" width="18" height="40" rx="6" class="hw-part" data-part="Atrás"></rect>
+        <text x="24" y="212" class="hw-label" data-lbl="Atrás">G4</text>
       </svg>
     `;
   }
