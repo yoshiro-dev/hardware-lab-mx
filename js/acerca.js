@@ -1,10 +1,19 @@
 (function () {
   const Lab = window.Lab;
   const outEl = document.getElementById('acerca-out');
-  const APP_VERSION = 'v4.8';
+  const APP_VERSION = 'v4.8.1';
   const CREATOR = 'yoshiro-dev';
 
   const changelog = [
+    {
+      version: 'v4.8.1',
+      date: '2026-12-13',
+      title: 'Diagrama del mouse más grande y sin textos encimados',
+      changes: [
+        'Rediseñado el diagrama del mouse: más grande, con la columna de la rueda más ancha y las etiquetas IZQ, MID / DPI y DER separadas para que no se monten.',
+        'La zona de Doble clic ahora dice "2x CLIC (doble clic)" para aclarar que es la prueba de dos clics rápidos sobre el dibujo.'
+      ]
+    },
     {
       version: 'v4.8',
       date: '2026-12-13',

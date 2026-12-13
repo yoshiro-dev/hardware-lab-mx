@@ -10,9 +10,6 @@ Suite de diagnóstico en tiempo real, mapeo de atajos e inspección USB/WebHID p
 - **Inspección USB / WebHID:** Exploración de *Vendor ID* (VID), *Product ID* (PID), interfaces y colecciones HID expuestas por el periférico directamente desde el navegador.
 - **Historial de compras (MXN):** Control de adquisiciones, precios en pesos mexicanos, fechas y enlaces de referencia (Amazon MX, Mercado Libre, AliExpress y Temu).
 
-# Web en linea:
-https://yoshiro-dev.github.io/hardware-lab-mx/
-
 ## Uso local
 
 Al ser una aplicación 100 % estática sin dependencias externas, puedes abrir `index.html` directamente o levantar un servidor local:
